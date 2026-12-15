@@ -1,11 +1,11 @@
-"""コマンドライン入口。終了コード：0=OK、1=NG、2=実行エラー。"""
+"""コマンドライン入口。終了コード：0=OK、1=NG、2=判定不能（入力が空、読めないなど）。"""
 
 import argparse
 import sys
 from typing import List, Optional
 
 from .detect import judge
-from .report import format_report
+from .report import format_indeterminate, format_report
 
 
 def main(argv: Optional[List[str]] = None, stdin=None, stdout=None, stderr=None) -> int:
@@ -38,6 +38,11 @@ def main(argv: Optional[List[str]] = None, stdin=None, stdout=None, stderr=None)
                 text = fh.read()
     except (OSError, UnicodeDecodeError) as e:
         print(f"エラー: 入力を読めません: {type(e).__name__}", file=stderr)
+        return 2
+
+    # フェイルセーフ：何も判定できていない入力で OK を出さない
+    if not text.strip():
+        stdout.write(format_indeterminate("入力が空です"))
         return 2
 
     findings = judge(text, args.allow)

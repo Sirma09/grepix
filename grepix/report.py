@@ -40,6 +40,10 @@ def mask(kind: str, text: str) -> str:
     return _generic(text)
 
 
+def format_indeterminate(reason: str) -> str:
+    return f"判定不能：{reason}\n"
+
+
 def format_report(findings: List[d.Finding]) -> str:
     if not findings:
         return "OK\n"
